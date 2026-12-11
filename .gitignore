@@ -1,0 +1,8 @@
+.venv/
+data/
+dataset/
+__pycache__/
+*.pyc
+*.pt
+*.pth
+.DS_Store
