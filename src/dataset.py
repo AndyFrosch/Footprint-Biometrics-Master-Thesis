@@ -79,3 +79,8 @@ class FootprintEvalDataset(Dataset):
         img = Image.open(row["filepath"]).convert("RGB")
         return self.transform(img), int(row["subject_id"])
 
+if __name__ == "__main__":
+    ds = FootprintTripletDataset("data/splits_open_set.csv", split="train")
+    a, p, n = ds[0]
+    print("Triplet shapes:", a.shape, p.shape, n.shape)
+    print("Pixel range:", a.min().item(), "to", a.max().item())
