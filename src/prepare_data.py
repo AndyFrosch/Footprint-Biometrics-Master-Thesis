@@ -53,7 +53,7 @@ df_open = df.copy()
 df_open["split"] = df_open["subject_id"].apply(assign_open_split)
 df_open.to_csv("data/splits_open_set.csv", index=False)
 
-# Closed-Set Split (Random)
+# Closed-Set Split (Random, but every subject has samples in train, val, and test)
 
 df_closed = df.copy()
 df_closed["split"] = ""
@@ -84,4 +84,33 @@ print("Open-set split:\n", df_open["split"].value_counts())
 print("\nClosed-set split:\n", df_closed["split"].value_counts())
 
 
+# --- 5-Fold Subject-Disjoint Cross-Validation Splits ---
+FOLD_DIR = "data/splits_5fold"
+os.makedirs(FOLD_DIR, exist_ok=True)
+
+fold_size = len(subjects) // 5  # 220 // 5 = 44 subjects per fold
+folds = [subjects[i * fold_size:(i + 1) * fold_size] for i in range(5)]
+
+for k in range(5):
+    test_s_k = set(folds[k])
+    remaining = [s for i, f in enumerate(folds) if i != k for s in f]
+
+    # Deterministically pick 33 validation subjects (~15%) and 143 train subjects (~65%)
+    fold_rng = random.Random(SEED + k)
+    fold_rng.shuffle(remaining)
+    val_s_k = set(remaining[:33])
+    train_s_k = set(remaining[33:])
+
+    assert len(train_s_k & val_s_k) == 0
+    assert len(train_s_k & test_s_k) == 0
+    assert len(val_s_k & test_s_k) == 0
+
+    df_fold = df.copy()
+    df_fold["split"] = df_fold["subject_id"].apply(
+        lambda sid: "test" if sid in test_s_k else ("val" if sid in val_s_k else "train")
+    )
+    out_csv = os.path.join(FOLD_DIR, f"fold_{k}.csv")
+    df_fold.to_csv(out_csv, index=False)
+
+print(f"\nSaved 5 subject-disjoint folds to {FOLD_DIR}/")
 

@@ -6,3 +6,8 @@ __pycache__/
 *.pt
 *.pth
 .DS_Store
+
+checkpoints/
+log/
+reset.txt
+venv.txt
